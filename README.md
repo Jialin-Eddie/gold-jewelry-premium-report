@@ -4,7 +4,7 @@ A data-only, no-forecast research project: **when gold hits record highs, why do
 
 All conclusions are computed from market data; history, not prediction, answers every forward-looking question. Full write-up (Chinese): [数据支撑报告](./金价创新高_抢金首饰的人亏在哪_数据支撑报告.md).
 
-## Key findings (computed from the data in `data/`)
+## Key findings (computed from the data)
 
 | # | Finding | Number |
 |---|---|---|
@@ -20,24 +20,29 @@ All conclusions are computed from market data; history, not prediction, answers 
 
 ```
 ├── 金价创新高_抢金首饰的人亏在哪_数据支撑报告.md   # full Chinese report with citations
-├── fetch_gold.py        # data download (iFinD AU9999.SHG; script also documents Yahoo GC=F pulls)
-├── analyze_gold.py      # all statistics + the 3 charts
+├── fetch_gold.py        # data download (iFinD AU9999.SHG; documents Yahoo GC=F pulls)
+├── analyze_gold.py      # all statistics + the 3 charts (prints every report number)
 ├── md2docx_gold.py      # md -> docx converter for the report
 ├── LICENSE              # MIT
+├── .gitignore
 └── data/
-    ├── au9999_*.csv     # SGE Au9999 spot close, 2013-01-04 ~ 2026-11-30 (CNY/g), via iFinD
-    ├── gcf_*.csv        # COMEX gold futures GC=F close, 2011-01-03 ~ 2026-11-30 (USD/oz), via Yahoo Finance
-    ├── gold_chart*.png  # the 3 figures used in the report
+    ├── au9999_*.csv     # SGE Au9999 spot close, 2013-01-04 ~ 2026-11-30 (CNY/g)   [re-fetch]
+    ├── gcf_*.csv        # COMEX gold futures GC=F close, 2011-01-03 ~ 2026-11-30    [re-fetch]
+    ├── gold_chart*.png  # the 3 report figures                                   [generated]
     └── DATA_POOL.md     # data inventory
 ```
+
+`[re-fetch]` = not vendored in git (multi-MB market data). `[generated]` = produced by `analyze_gold.py` (binary; regenerate locally, the report's image links resolve once they exist).
 
 ## Reproduce
 
 ```bash
+python fetch_gold.py       # re-download Au9999 via iFinD plugin (paths inside are local; adjust DATA)
 python analyze_gold.py     # prints every number, regenerates the 3 charts into data/
+python md2docx_gold.py     # optional: report .docx
 ```
 
-`fetch_gold.py` re-downloads the Au9999 series through the iFinD plugin; the GC=F CSVs were pulled with the Yahoo Finance plugin (`get_historical_stock_prices`, 2-year chunks). FRED was probed first — it does **not** carry the LBMA fixing series (`GOLDAMGBD228NLBM` / `GOLDPMGBD228NLBM` both return "series does not exist"); pre-2011 history uses documented public records.
+GC=F CSVs were pulled with the Yahoo Finance plugin (`get_historical_stock_prices`, 2-year chunks; see the chunk list at the bottom of `fetch_gold.py`). FRED was probed first — it does **not** carry the LBMA fixing series (`GOLDAMGBD228NLBM` / `GOLDPMGBD228NLBM` both return "series does not exist"); pre-2011 history uses documented public records.
 
 ## Data caveats
 
@@ -45,7 +50,6 @@ python analyze_gold.py     # prints every number, regenerates the 3 charts into 
 - GC=F is the front-month futures close, not London spot; it can differ slightly from spot quotes used in press articles.
 - The "300 tonnes / 100 billion CNY" 2013 buying-spree figure is widely quoted but has **no authoritative statistical support** (noted in the report; flagged by Caixin).
 - Retail tag/recycle prices are snapshots from press reports on the stated dates, not continuous series.
-- Raw CSVs are not vendored (multi-MB). Re-fetch with `fetch_gold.py` / the documented plugin calls, then everything reproduces.
 
 ## License
 
